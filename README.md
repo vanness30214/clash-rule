@@ -11,8 +11,25 @@
 | `metafenliu.ini` | 主配置（mihomo / Clash Meta，GEOSITE + GEOIP 原生规则）。文件头部的说明区是唯一的规则文档，改规则前必须先通读。 |
 | `google-all.yaml` | Google 全家桶域名规则（Google Play / Antigravity / Gemini / Gemini 补充域名）。**Google 相关规则只改这一个文件**。 |
 | `google-keyword.yaml` | Google 关键词兜底（`gemini` / `google` / `antigravity`），接住上面两个文件和 geosite 都没覆盖的域名。 |
-| `customize-crypto.yaml` | Crypto 类站点分流（TradingView、币安等）。 |
 | `dialer-proxy.js` | Sub-Store 脚本（`operator`），把自建住宅 SS 节点复制成「链式｜SS｜xxx自建住宅」链式落地节点，并绑定对应的中转选择组。 |
+
+### 自定义覆盖（`customize-*.yaml`）
+
+一个 `ruleset=` 引用**只能对应一个策略组**，所以这些文件按**目标策略组**拆分。全部在 `metafenliu.ini` 的「0) 自定义覆盖」段引用，**优先于所有 GEOSITE / GEOIP**。
+
+| 文件 | 目标策略组 | 内容 |
+| --- | --- | --- |
+| `customize-aws-us.yaml` | `AWS-美国-自动` | 2 个固定 IP |
+| `customize-aws-hk.yaml` | `AWS-香港-自动` | `temu.com` |
+| `customize-ru.yaml` | `🇷🇺 俄罗斯服务` | 所有 `.ru` 域名 |
+| `customize-crypto.yaml` | `👌 Crypto` | tradingview / aicoin / bitget / coinglass |
+| `customize-kfc-us.yaml` | `KFC-美国-自动` | langchain.com / mastra.ai |
+| `customize-kfc-jp.yaml` | `KFC-日本-自动` | `opencode` |
+| `customize-foreign.yaml` | `🌍 国外` | zorocloud.com / kc-trade |
+| `customize-direct.yaml` | `DIRECT` | linuxdo / anrun / justfotoimagine / menglar |
+
+> `IN-PORT,7893 → 良心云-自动` **没有**放进文件，直接内联在 `metafenliu.ini`。`IN-PORT` 不在转换器文档列出的规则类型里，内联的 `[]` 形式更可能被原样输出——**部署后请实测 7893 端口是否真的走良心云**。
+
 
 ### 三条硬约束
 

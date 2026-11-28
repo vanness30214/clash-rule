@@ -1,0 +1,7 @@
+payload:
+  # 目标策略组：AWS-美国-自动
+  # 引用：ruleset=AWS-美国-自动,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-aws-us.yaml,86400
+  # 固定 IP 覆盖，必须排在 GEOIP / GEOSITE 之前才生效
+
+  - IP-CIDR,154.200.155.159/32
+  - IP-CIDR,141.11.76.226/32

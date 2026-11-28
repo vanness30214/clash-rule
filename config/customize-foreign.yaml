@@ -1,0 +1,8 @@
+payload:
+  # 目标策略组：🌍 国外
+  # 引用：ruleset=🌍 国外,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-foreign.yaml,86400
+  # zerocloud / kc-trade 系固定走国外组
+
+  - DOMAIN-SUFFIX,zorocloud.com
+  - DOMAIN-KEYWORD,kc-trade
+  - DOMAIN-SUFFIX,kc-trade.cn

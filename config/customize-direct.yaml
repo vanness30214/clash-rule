@@ -1,0 +1,9 @@
+payload:
+  # 目标策略组：DIRECT
+  # 引用：ruleset=DIRECT,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-direct.yaml,86400
+  # 强制直连白名单；优先级最高，会压过所有 GEOSITE / GEOIP 判定
+
+  - DOMAIN-KEYWORD,linuxdo
+  - DOMAIN-KEYWORD,anrunanrunanrundns
+  - DOMAIN-SUFFIX,justfotoimagine.com
+  - DOMAIN-SUFFIX,menglar.com

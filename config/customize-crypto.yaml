@@ -1,4 +1,9 @@
 payload:
+  # 目标策略组：👌 Crypto
+  # 引用：ruleset=👌 Crypto,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-crypto.yaml,86400
+
   - DOMAIN-KEYWORD,tradingview
   - DOMAIN-KEYWORD,aicoin
   - DOMAIN-SUFFIX,bitget.com
+  - DOMAIN-KEYWORD,coinglass
+  - DOMAIN-KEYWORD,bitget
