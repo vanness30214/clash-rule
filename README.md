@@ -1,4 +1,25 @@
-# Docker 服务运行说明
+# clash-rule
+
+本仓库存放订阅转换（Sub-Store / Subconverter）使用的分流规则文件，并记录配套 Docker 服务的部署方式。
+
+## config/ 文件说明
+
+当前只保留 **1 套在用的配置**（`metafenliu.ini`）及其引用的规则文件：
+
+| 文件 | 作用 |
+| --- | --- |
+| `metafenliu.ini` | 主配置（mihomo / Clash Meta，GEOSITE + GEOIP 原生规则）。文件头部有完整的设计说明，改规则前必须先通读。 |
+| `google-all.yaml` | Google 全家桶域名规则（Google Play / Antigravity / Gemini / Gemini 补充域名）。**Google 相关规则只改这一个文件**。 |
+| `google-keyword.yaml` | Google 关键词兜底（`gemini` / `google` / `antigravity`），接住上面两个文件和 geosite 都没覆盖的域名。 |
+| `customize-crypto.yaml` | Crypto 类站点分流（TradingView、币安等）。 |
+| `dialer-proxy.js` | Sub-Store 脚本（`operator`），把自建住宅 SS 节点复制成「链式｜SS｜xxx自建住宅」链式落地节点，并绑定对应的中转选择组。 |
+
+### 顺序约束（改规则时必须遵守）
+
+1. `google-all.yaml` 必须排在 `google-cn` 直连**之前**。文件里的 `fonts.googleapis.com`、`play.googleapis.com` 同属 `google-cn` 分类，一旦 `google-cn` 先命中就会被判成直连，导致 Gemini 裂图、Play 下载失败。
+2. `google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词规则一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
+
+## Docker 服务运行说明
 
 本文档用于记录当前 3 个 Docker 服务的运行、维护和重建方式。
 

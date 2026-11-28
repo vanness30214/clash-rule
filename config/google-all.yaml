@@ -6,8 +6,8 @@ payload:
   # 目标策略组：🔍 Google
   #
   # 合并来源（原来分散在三个文件 / 三个位置）：
-  #   1. customize-google-play.yaml —— Google Play 下载与更新
-  #   2. antigravity-gemini.yaml    —— Antigravity / Gemini 网页版与 API
+  #   1. Google Play 下载与更新的独立规则文件
+  #   2. Antigravity / Gemini 网页版与 API 的独立规则文件
   #   3. geosite 的 gemini 分类      —— Gemini 相关补充域名（静态快照，内核 geosite 升级后可按需补充）
   #
   # 顺序要求（重要）：
@@ -19,7 +19,7 @@ payload:
   # 因为关键词规则一旦提前，会把 googleapis-cn.com 这类国内可达域名也抢到代理组。
   # ==========================================================
 
-  # ---------- 1. Google Play（原 customize-google-play.yaml，全量保留）----------
+  # ---------- 1. Google Play（全量保留）----------
   - DOMAIN,play.google.com
   - DOMAIN,play.googleapis.com
   - DOMAIN,play-fe.googleapis.com
@@ -46,7 +46,7 @@ payload:
   - DOMAIN,play-lh.googleusercontent.com
   - DOMAIN-SUFFIX,ggpht.com
 
-  # ---------- 2. Antigravity 本体（原 antigravity-gemini.yaml）----------
+  # ---------- 2. Antigravity 本体 ----------
   - DOMAIN-SUFFIX,antigravity.google
   - DOMAIN,antigravity-unleash.goog
   - DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app
