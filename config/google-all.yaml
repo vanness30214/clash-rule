@@ -1,0 +1,119 @@
+payload:
+  # ==========================================================
+  # Google 全家桶（唯一域名规则文件）
+  # 放置：clash-rule/config/google-all.yaml
+  # 引用：ruleset=🔍 Google,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/google-all.yaml,86400
+  # 目标策略组：🔍 Google
+  #
+  # 合并来源（原来分散在三个文件 / 三个位置）：
+  #   1. customize-google-play.yaml —— Google Play 下载与更新
+  #   2. antigravity-gemini.yaml    —— Antigravity / Gemini 网页版与 API
+  #   3. geosite 的 gemini 分类      —— Gemini 相关补充域名（静态快照，内核 geosite 升级后可按需补充）
+  #
+  # 顺序要求（重要）：
+  #   本文件整体必须排在 ini 里的 google-cn 直连之前。
+  #   原因：文件里的 fonts.googleapis.com、play.googleapis.com 等域名同时存在于 google-cn 分类，
+  #        一旦 google-cn 先命中就会被判成直连，Gemini 界面会裂图 / 转圈，Play 下载也会失败。
+  #
+  # 关键词兜底不放在本文件：gemini / google / antigravity 三个关键词规则放在 ini 末尾，
+  # 因为关键词规则一旦提前，会把 googleapis-cn.com 这类国内可达域名也抢到代理组。
+  # ==========================================================
+
+  # ---------- 1. Google Play（原 customize-google-play.yaml，全量保留）----------
+  - DOMAIN,play.google.com
+  - DOMAIN,play.googleapis.com
+  - DOMAIN,play-fe.googleapis.com
+  - DOMAIN-SUFFIX,googleplay.com
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com
+  - DOMAIN,services.googleapis.cn
+  - DOMAIN-SUFFIX,googleapis.cn
+  - DOMAIN-SUFFIX,gvt1.com
+  - DOMAIN-SUFFIX,gvt2.com
+  - DOMAIN-SUFFIX,gvt3.com
+  - DOMAIN-SUFFIX,gvt5.com
+  - DOMAIN-SUFFIX,gvt6.com
+  - DOMAIN-SUFFIX,gvt7.com
+  - DOMAIN-SUFFIX,gvt9.com
+  - DOMAIN,android.clients.google.com
+  - DOMAIN,clients.google.com
+  - DOMAIN,clients1.google.com
+  - DOMAIN,clients2.google.com
+  - DOMAIN,clients3.google.com
+  - DOMAIN,clients4.google.com
+  - DOMAIN,clients5.google.com
+  - DOMAIN,clients6.google.com
+  - DOMAIN,play-games.googleusercontent.com
+  - DOMAIN,play-lh.googleusercontent.com
+  - DOMAIN-SUFFIX,ggpht.com
+
+  # ---------- 2. Antigravity 本体（原 antigravity-gemini.yaml）----------
+  - DOMAIN-SUFFIX,antigravity.google
+  - DOMAIN,antigravity-unleash.goog
+  - DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app
+  - DOMAIN,antigravity-ide-auto-updater-974169037036.us-central1.run.app
+
+  # ---------- 3. Google 账号 / OAuth（漏了会登录空白）----------
+  - DOMAIN,accounts.google.com
+  - DOMAIN,myaccount.google.com
+  - DOMAIN,apis.google.com
+  - DOMAIN,one.google.com
+  - DOMAIN,oauth2.googleapis.com
+  - DOMAIN,oauthaccountmanager.googleapis.com
+
+  # ---------- 4. Code Assist / Gemini API（核心，漏了就转圈）----------
+  - DOMAIN,daily-cloudcode-pa.googleapis.com
+  - DOMAIN,cloudcode-pa.googleapis.com
+  - DOMAIN,generativelanguage.googleapis.com
+  - DOMAIN,aicode.googleapis.com
+  - DOMAIN,businessaicode.googleapis.com
+  - DOMAIN,aiplatform.googleapis.com
+  - DOMAIN,www.googleapis.com
+
+  # ---------- 5. Gemini 网页版 / AI Studio ----------
+  - DOMAIN,gemini.google.com
+  - DOMAIN,aistudio.google.com
+
+  # ---------- 6. CDN / 静态资源（漏了会裂图、spinner）----------
+  - DOMAIN-SUFFIX,gstatic.com
+  - DOMAIN,fonts.googleapis.com
+  - DOMAIN-SUFFIX,googleusercontent.com
+  - DOMAIN,storage.googleapis.com
+
+  # ---------- 7. 兜底：其余 googleapis 全部同组 ----------
+  - DOMAIN-SUFFIX,googleapis.com
+
+  # ---------- 8. Gemini 补充域名（同步自 geosite 的 gemini 分类）----------
+  # 说明：*.googleapis.com 已被上面第 7 段的 googleapis.com 后缀规则覆盖，这里不重复列
+  - DOMAIN,ai.google.dev
+  - DOMAIN,alkalicore-pa.clients6.google.com
+  - DOMAIN,alkalimakersuite-pa.clients6.google.com
+  - DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
+  - DOMAIN,geminiweb-pa.clients.google.com
+  - DOMAIN,geminiweb-pa.clients6.google.com
+  - DOMAIN,appsgenaiserver-pa.clients.google.com
+  - DOMAIN,appsgenaiserver-pa.clients6.google.com
+  - DOMAIN-SUFFIX,notebook.google
+  - DOMAIN-SUFFIX,notebook.google.com
+  - DOMAIN-SUFFIX,notebooklm.google
+  - DOMAIN-SUFFIX,notebooklm.google.com
+  - DOMAIN-SUFFIX,deepmind.google
+  - DOMAIN-SUFFIX,deepmind.com
+  - DOMAIN-SUFFIX,gemma.ai
+  - DOMAIN-SUFFIX,antigravity-unleash.goog
+  - DOMAIN-SUFFIX,opal.google
+  - DOMAIN-SUFFIX,opal.google.com
+  - DOMAIN-SUFFIX,generativeai.google
+  - DOMAIN-SUFFIX,flow.google
+  - DOMAIN-SUFFIX,flow.google.com
+  - DOMAIN-SUFFIX,ai.studio
+  - DOMAIN-SUFFIX,labs.google
+  - DOMAIN-SUFFIX,labs.google.com
+  - DOMAIN-SUFFIX,jules.google
+  - DOMAIN-SUFFIX,jules.google.com
+  - DOMAIN-SUFFIX,gemini.google
+  - DOMAIN-SUFFIX,gemini.google.com
+  - DOMAIN-SUFFIX,gemini.gstatic.com
+  - DOMAIN-SUFFIX,makersuite.google.com
+  - DOMAIN-SUFFIX,bard.google.com
+  - DOMAIN-SUFFIX,aistudio.google.com
+  - DOMAIN-SUFFIX,stitch.withgoogle.com
