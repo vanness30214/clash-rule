@@ -8,22 +8,32 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `metafenliu.ini` | 主配置（mihomo / Clash Meta，GEOSITE + GEOIP 原生规则）。文件头部有完整的设计说明，改规则前必须先通读。 |
+| `metafenliu.ini` | 主配置（mihomo / Clash Meta，GEOSITE + GEOIP 原生规则）。文件头部的说明区是唯一的规则文档，改规则前必须先通读。 |
 | `google-all.yaml` | Google 全家桶域名规则（Google Play / Antigravity / Gemini / Gemini 补充域名）。**Google 相关规则只改这一个文件**。 |
 | `google-keyword.yaml` | Google 关键词兜底（`gemini` / `google` / `antigravity`），接住上面两个文件和 geosite 都没覆盖的域名。 |
 | `customize-crypto.yaml` | Crypto 类站点分流（TradingView、币安等）。 |
 | `dialer-proxy.js` | Sub-Store 脚本（`operator`），把自建住宅 SS 节点复制成「链式｜SS｜xxx自建住宅」链式落地节点，并绑定对应的中转选择组。 |
 
-### 顺序约束（改规则时必须遵守）
+### 三条硬约束
 
-1. `google-all.yaml` 必须排在 `google-cn` 直连**之前**。文件里的 `fonts.googleapis.com`、`play.googleapis.com` 同属 `google-cn` 分类，一旦 `google-cn` 先命中就会被判成直连，导致 Gemini 裂图、Play 下载失败。
-2. `google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词规则一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
+1. **顺序**：`google-all.yaml` 必须排在 `google-cn` 直连**之前**。文件里的 `fonts.googleapis.com`、`play.googleapis.com` 同属 `google-cn` 分类，一旦 `google-cn` 先命中就会被判成直连，导致 Gemini 裂图、Play 下载失败。
+2. **顺序**：`google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
+3. **命名**：`🔁 中转选择｜<节点名去掉方括号前缀>-SS` 这个组名由 `dialer-proxy.js` 算出，ini 里必须存在同名组。两边任一改名而另一边没跟上，`dialer-proxy` 就指向不存在的组，**mihomo 会拒绝加载整份配置**——不是这一条链式失效，是整个订阅挂掉。
+
+### 改动怎么生效
+
+| 改的东西 | 生效方式 |
+| --- | --- |
+| `config/*.ini`、`config/*.yaml` | Subconverter 通过 raw URL 拉取，缓存 `86400` 秒，最长 **24 小时**后才用上；想立刻生效就在 Clash 里手动更新一次订阅。 |
+| `config/dialer-proxy.js` | 不走上面的缓存。它是 Sub-Store 的后置脚本，必须在 Sub-Store 后台**重新保存一次**才会重新执行。 |
+
+> ⚠️ 本仓库是**公开仓库**，不要把代理账号密码、Sub-Store 后台路径等密钥写进任何文件——写进去就等于公开。
 
 ## Docker 服务运行说明
 
 本文档用于记录当前 3 个 Docker 服务的运行、维护和重建方式。
 
-## 服务列表
+### 服务列表
 
 当前包含以下 3 个服务：
 
@@ -35,7 +45,7 @@
 
 ---
 
-## 1. 创建数据目录
+### 1. 创建数据目录
 
 `sub-store` 使用了宿主机目录挂载，需要先创建数据目录：
 
@@ -45,9 +55,9 @@ mkdir -p /opt/sub-store
 
 ---
 
-## 2. 启动服务
+### 2. 启动服务
 
-### 2.1 启动 `sub-store`
+#### 2.1 启动 `sub-store`
 
 ```bash
 docker run -d \
@@ -84,7 +94,7 @@ http://服务器IP:3001/CKg3abstVnOeRpm1aB5G
 
 ---
 
-### 2.2 启动 `Sub2Converter`
+#### 2.2 启动 `Sub2Converter`
 
 ```bash
 docker run -d \
@@ -107,7 +117,7 @@ http://服务器IP:25500
 
 ---
 
-### 2.3 启动 `sub`
+#### 2.3 启动 `sub`
 
 ```bash
 docker run -d \
@@ -129,7 +139,7 @@ http://服务器IP:18080
 
 ---
 
-## 3. 查看服务状态
+### 3. 查看服务状态
 
 查看所有正在运行的容器：
 
@@ -153,21 +163,21 @@ docker ps -a | grep sub
 
 ---
 
-## 4. 查看日志
+### 4. 查看日志
 
-### 查看 `sub-store` 日志
+#### 查看 `sub-store` 日志
 
 ```bash
 docker logs -f sub-store
 ```
 
-### 查看 `Sub2Converter` 日志
+#### 查看 `Sub2Converter` 日志
 
 ```bash
 docker logs -f Sub2Converter
 ```
 
-### 查看 `sub` 日志
+#### 查看 `sub` 日志
 
 ```bash
 docker logs -f sub
@@ -183,7 +193,7 @@ docker logs --tail=100 sub
 
 ---
 
-## 5. 停止服务
+### 5. 停止服务
 
 ```bash
 docker stop sub-store
@@ -193,7 +203,7 @@ docker stop sub
 
 ---
 
-## 6. 启动已停止的服务
+### 6. 启动已停止的服务
 
 ```bash
 docker start sub-store
@@ -203,7 +213,7 @@ docker start sub
 
 ---
 
-## 7. 重启服务
+### 7. 重启服务
 
 ```bash
 docker restart sub-store
@@ -213,7 +223,7 @@ docker restart sub
 
 ---
 
-## 8. 删除服务
+### 8. 删除服务
 
 删除前需要先停止容器：
 
@@ -231,7 +241,7 @@ docker rm sub-store Sub2Converter sub
 
 ---
 
-## 9. 重新部署服务
+### 9. 重新部署服务
 
 如果容器已经存在，需要先删除旧容器：
 
@@ -244,9 +254,9 @@ docker rm sub-store Sub2Converter sub
 
 ---
 
-## 10. 更新镜像并重建容器
+### 10. 更新镜像并重建容器
 
-### 10.1 拉取最新镜像
+#### 10.1 拉取最新镜像
 
 ```bash
 docker pull xream/sub-store
@@ -254,20 +264,20 @@ docker pull ghcr.io/metacubex/subconverter:latest
 docker pull stilleshan/sub:latest
 ```
 
-### 10.2 删除旧容器
+#### 10.2 删除旧容器
 
 ```bash
 docker stop sub-store Sub2Converter sub
 docker rm sub-store Sub2Converter sub
 ```
 
-### 10.3 重新运行容器
+#### 10.3 重新运行容器
 
 重新执行本文档第 2 节中的 3 条 `docker run` 命令。
 
 ---
 
-## 11. 端口占用检查
+### 11. 端口占用检查
 
 如果启动失败，提示端口被占用，可以检查端口：
 
@@ -287,7 +297,7 @@ lsof -i:18080
 
 ---
 
-## 12. 防火墙放行端口
+### 12. 防火墙放行端口
 
 如果外部无法访问，需要确认服务器安全组或防火墙已放行以下端口：
 
@@ -308,7 +318,7 @@ ufw reload
 
 ---
 
-## 13. 常用排查命令
+### 13. 常用排查命令
 
 进入容器：
 
@@ -348,7 +358,7 @@ docker system prune -a
 
 ---
 
-## 14. 备份数据
+### 14. 备份数据
 
 目前只有 `sub-store` 配置了本地数据挂载目录：
 
@@ -370,7 +380,7 @@ tar -xzvf sub-store-backup-YYYY-MM-DD.tar.gz -C /
 
 ---
 
-## 15. 快速恢复流程
+### 15. 快速恢复流程
 
 如果服务器重装或 Docker 服务丢失，可以按以下顺序恢复：
 
@@ -424,7 +434,7 @@ docker run -d \
 
 ---
 
-## 16. 注意事项
+### 16. 注意事项
 
 1. `sub-store` 的数据保存在 `/opt/sub-store`，不要随意删除。
 2. `SUB_STORE_FRONTEND_BACKEND_PATH` 是后台访问路径，建议不要公开泄露。
