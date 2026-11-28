@@ -78,6 +78,23 @@ IMAGE=$(docker inspect "$NAME" --format '{{.Config.Image}}')
 echo "NAME=$NAME  IMAGE=$IMAGE"
 ```
 
+#### ⚠️ 如果一个容器都没找到
+
+可能这台设备不是用容器跑的 subconverter，而是装了**原生程序**。先确认：
+
+```sh
+ps w | grep -i subconverter | grep -v grep
+ls -l /usr/bin/subconverter /usr/sbin/subconverter /etc/subconverter 2>/dev/null
+```
+
+如果确认是原生进程在跑 → **停下，不要改，直接报告**：
+
+- 原生部署的配置文件路径、启动脚本、重启方式都因固件而异，本手册不覆盖
+- 需要先弄清楚：程序路径、`pref` 配置文件的实际位置、它由哪个 init/服务托管
+- 把上面两条命令的输出交回来，再决定怎么做
+
+**不要**因为「找不到容器」就去装一个容器替换它 —— 那会改变端口和启动方式，把 OpenClash 的订阅弄坏。
+
 ### 1.2 记录完整参数（重建时照抄）
 
 ```sh
