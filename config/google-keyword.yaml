@@ -1,0 +1,21 @@
+payload:
+  # ==========================================================
+  # Google 全家桶 · 关键词兜底
+  # 放置：clash-rule/config/google-keyword.yaml
+  # 引用：ruleset=🔍 Google,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/google-keyword.yaml,86400
+  # 目标策略组：🔍 Google
+  #
+  # 作用：
+  #   google-all.yaml、geosite google、geoip google 都没覆盖到的域名，
+  #   只要域名里含 gemini / google / antigravity，就归 🔍 Google。
+  #
+  # 位置要求（非常重要）：
+  #   本文件必须在 ini 里被引用在所有具体规则之后、GEOSITE,gfw 与 FINAL 之前。
+  #   一旦像 google-all.yaml 那样放到规则区最前面，DOMAIN-KEYWORD,google 会把
+  #   googleapis-cn.com、google-analytics-cn.com、dl.google.com 等国内可达域名
+  #   也抓到代理组，破坏国内直连。
+  # ==========================================================
+
+  - DOMAIN-KEYWORD,gemini
+  - DOMAIN-KEYWORD,google
+  - DOMAIN-KEYWORD,antigravity
