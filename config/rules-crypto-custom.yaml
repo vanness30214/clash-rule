@@ -1,0 +1,21 @@
+payload:
+  # ==========================================================
+  # 👌 Crypto —— 手动补充的行情 / 交易所域名
+  # 目标策略组：👌 Crypto
+  # 引用处：metafenliu.ini「0) 自定义覆盖 → Crypto」段
+  #
+  # 为什么用 DOMAIN-KEYWORD 而不是 DOMAIN-SUFFIX：
+  #   这些站点的接口域名散落在多个子域和 CDN 上，关键词能一网打尽；
+  #   只写后缀要维护一长串。
+  #
+  # 已刻意删掉的重复项：
+  #   DOMAIN-SUFFIX,bitget.com —— 被下面的 DOMAIN-KEYWORD,bitget 完全覆盖，纯冗余。
+  #
+  # 为什么收进文件：
+  #   subconverter 的 max_allowed_rulesets 出厂默认 64，每条 ruleset= 算 1 条。
+  #   这 4 条原来占 5 条额度（含被删的重复项），收进文件后只占 1 条。
+  # ==========================================================
+  - DOMAIN-KEYWORD,tradingview
+  - DOMAIN-KEYWORD,bitget
+  - DOMAIN-KEYWORD,coinglass
+  - DOMAIN-KEYWORD,aicoin

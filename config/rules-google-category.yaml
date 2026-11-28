@@ -1,0 +1,21 @@
+payload:
+  # ==========================================================
+  # 🔍 Google —— 分类规则（Gemini / Google / Google 的 IP 段）
+  # 目标策略组：🔍 Google
+  # 引用处：metafenliu.ini「Google 全家桶」段，紧跟 google-cn 直连之后
+  #
+  # 顺序要求（重要）：
+  #   1. 必须排在 config/google-all.yaml 之后 —— 那个文件里含 google-cn 域名，
+  #      先命中分类会把 Gemini 判成直连（裂图、Play 下载失败）。
+  #   2. 必须排在 google-cn 直连之后 —— google-cn 只有 1 条，留在 ini 里，
+  #      位置就在引用本文件那一行的上方。
+  #   3. 必须排在 GEOSITE,gfw 之前。
+  #
+  # 为什么收进文件：
+  #   subconverter 的 max_allowed_rulesets 出厂默认 64，每条 ruleset= 算 1 条。
+  #   这 3 条原来占 3 条额度，收进文件后只占 1 条。
+  # 注意：本文件里写错的分类只会被跳过并告警，不会让整份配置失效。
+  # ==========================================================
+  - GEOSITE,google-gemini
+  - GEOSITE,google
+  - GEOIP,google,no-resolve

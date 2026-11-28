@@ -1,0 +1,21 @@
+payload:
+  # ==========================================================
+  # DIRECT —— 直连白名单
+  # 目标策略组：DIRECT
+  # 引用处：metafenliu.ini「0) 自定义覆盖 → 直连白名单」段
+  #
+  # 顺序要求（重要）：
+  #   必须排在所有 GEOSITE / GEOIP 之前，否则这些站点会先被别的分类命中。
+  #   这就是它出现在「0) 自定义覆盖」段最前面的原因。
+  #
+  # 说明：
+  #   anrunanrunanrundns 是自建 DNS 域名，通过关键词匹配它的各个子域。
+  #
+  # 为什么收进文件：
+  #   subconverter 的 max_allowed_rulesets 出厂默认 64，每条 ruleset= 算 1 条。
+  #   这 4 条原来占 4 条额度，收进文件后只占 1 条。
+  # ==========================================================
+  - DOMAIN-KEYWORD,linuxdo
+  - DOMAIN-KEYWORD,anrunanrunanrundns
+  - DOMAIN-SUFFIX,justfotoimagine.com
+  - DOMAIN-SUFFIX,menglar.com

@@ -1,0 +1,26 @@
+payload:
+  # ==========================================================
+  # ✨ AI —— Microsoft Copilot 专有域名 + AI 分类
+  # 目标策略组：✨ AI
+  # 引用处：metafenliu.ini「Perplexity / Microsoft Copilot」段
+  #
+  # 顺序要求（重要）：
+  #   整段必须排在 Ⓜ️ Microsoft 之前，否则 copilot.microsoft.com 会被
+  #   GEOSITE,microsoft 抢走，走到 Ⓜ️ Microsoft 组。
+  #
+  # 刻意不收的域名：
+  #   www.bing.com / cn.bing.com / r.bing.com —— 这些是 Bing 搜索，
+  #   归 Ⓜ️ Microsoft，收进来会让日常搜索走 AI 组。
+  #
+  # 为什么收进文件：
+  #   subconverter 的 max_allowed_rulesets 出厂默认 64，ini 里每条 ruleset= 算 1 条。
+  #   这 7 条原来占 7 条额度，收进文件后只占 1 条。
+  # 注意：本文件里写错的 GEOSITE/GEOIP 分类只会被跳过并告警，不会让整份配置失效。
+  # ==========================================================
+  - DOMAIN-SUFFIX,copilot.microsoft.com
+  - DOMAIN,sydney.bing.com
+  - DOMAIN-SUFFIX,edgeservices.bing.com
+  - DOMAIN,gateway.bingviz.microsoft.net
+  - DOMAIN,gateway.bingviz.microsoftapp.net
+  - DOMAIN-SUFFIX,api.microsoftapp.net
+  - "GEOSITE,category-ai-!cn"

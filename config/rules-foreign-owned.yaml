@@ -1,0 +1,18 @@
+payload:
+  # ==========================================================
+  # 🌍 国外 —— 自有业务 / 自建站
+  # 目标策略组：🌍 国外
+  # 引用处：metafenliu.ini「0) 自定义覆盖 → 自有业务 / 自建站」段
+  #
+  # 已刻意删掉的重复项：
+  #   DOMAIN-SUFFIX,kc-trade.cn —— 被下面的 DOMAIN-KEYWORD,kc-trade 完全覆盖，纯冗余。
+  #
+  # 为什么收进文件：
+  #   subconverter 的 max_allowed_rulesets 出厂默认 64，每条 ruleset= 算 1 条。
+  #   这 2 条原来占 3 条额度（含被删的重复项），收进文件后只占 1 条。
+  #
+  # 注意：🌍 国外 的另外两条（GEOSITE,gfw 和 []FINAL 兜底）不在这里，
+  #       它们必须留在 ini 末尾，位置决定兜底顺序。
+  # ==========================================================
+  - DOMAIN-SUFFIX,zorocloud.com
+  - DOMAIN-KEYWORD,kc-trade
