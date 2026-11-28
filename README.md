@@ -11,30 +11,45 @@
 | `metafenliu.ini` | 主配置（mihomo / Clash Meta，GEOSITE + GEOIP 原生规则）。文件头部的说明区是唯一的规则文档，改规则前必须先通读。 |
 | `google-all.yaml` | Google 全家桶域名规则（Google Play / Antigravity / Gemini / Gemini 补充域名）。**Google 相关规则只改这一个文件**。 |
 | `google-keyword.yaml` | Google 关键词兜底（`gemini` / `google` / `antigravity`），接住上面两个文件和 geosite 都没覆盖的域名。 |
+| `rules-*.yaml` | 7 个「单组多规则」容器，一个文件只服务一个策略组（AI / 国内 / Crypto×2 / DIRECT / 国外 / Google）。作用是把 `ruleset` 额度从 77 条压到 54 条，见下方「内联还是文件」。 |
 | `dialer-proxy.js` | Sub-Store 脚本（`operator`），把自建住宅 SS 节点复制成「链式｜SS｜xxx自建住宅」链式落地节点，并绑定对应的中转选择组。 |
 
 ### 自定义覆盖（按业务类型）
 
-覆盖规则**不再外置成文件**，统一内联在 `metafenliu.ini` 的「0) 自定义覆盖」段，**优先于所有 GEOSITE / GEOIP**，并按业务类型分组，方便按场景查找：
+覆盖规则按业务类型分组，**优先于所有 GEOSITE / GEOIP**，方便按场景查找：
 
-| 业务类型 | 规则 | 去向 |
-| --- | --- | --- |
-| 基础设施 | 2 个固定 IP | `AWS-美国-自动` |
-| AI / 编程助手 | `jetbrains.com` / `opencode` / `langchain.com` / `mastra.ai` | `✨ ChatGPT` / `KFC-日本-自动` / `KFC-美国-自动` |
-| Crypto | `tradingview` / `bitget` / `coinglass` / `aicoin` | `👌 Crypto` |
-| 自有业务 | `zorocloud.com` / `kc-trade` | `🌍 国外` |
-| 直连白名单 | `linuxdo` / `anrunanrunanrundns` / `justfotoimagine.com` / `menglar.com` | `DIRECT` |
-| 俄罗斯 | 所有 `.ru` 域名 | `🇷🇺 俄罗斯服务` |
+| 业务类型 | 规则 | 去向 | 存放 |
+| --- | --- | --- | --- |
+| 基础设施 | 2 个固定 IP | `AWS-美国-自动` | 内联 |
+| AI / 编程助手 | `jetbrains.com` / `opencode` / `langchain.com` / `mastra.ai` | `✨ ChatGPT` / `KFC-日本-自动` / `KFC-美国-自动` | 内联 |
+| Crypto | `tradingview` / `bitget` / `coinglass` / `aicoin` | `👌 Crypto` | `rules-crypto-custom.yaml` |
+| 自有业务 | `zorocloud.com` / `kc-trade` | `🌍 国外` | `rules-foreign-owned.yaml` |
+| 直连白名单 | `linuxdo` / `anrunanrunanrundns` / `justfotoimagine.com` / `menglar.com` | `DIRECT` | `rules-direct-allow.yaml` |
+| 俄罗斯 | 所有 `.ru` 域名 | `🇷🇺 俄罗斯服务` | 内联 |
 
-> **为什么内联**：`ruleset=` 引用一个文件只能对应**一个**策略组，而同一业务类型可能指向多个组（AI 就横跨了 3 个组），只有内联才能做到「一组一行、按业务归类」。按目标组拆文件的话，找规则必须先知道它最终走哪个组——这正是之前不好找的原因。
+### 内联还是文件
 
+`subconverter` 的 `max_allowed_rulesets` **出厂默认 64**，ini 里每条 `ruleset=` 算 1 条。超了它不报错，而是把整份外部配置**静默换成内置的 ACL4SSR 默认版**（13 个组）——现象就是「所有自定义策略组凭空消失」。选法只有一条：
 
+| 情况 | 做法 |
+| --- | --- |
+| 同一策略组的连续多条 | 收进 `config/rules-*.yaml`，ini 里只留 1 行 → 一组多规则只占 1 条额度 |
+| 单条，或同业务类型要指向多个不同组 | 内联，一条一行 |
 
-### 三条硬约束
+「按业务类型组织」和「按目标组拆文件」的取舍就在这：跨组的只能内联，同组的收进文件。当前 **54 条，余量 10 条**，加规则前先数一下：
 
-1. **顺序**：`google-all.yaml` 必须排在 `google-cn` 直连**之前**。文件里的 `fonts.googleapis.com`、`play.googleapis.com` 同属 `google-cn` 分类，一旦 `google-cn` 先命中就会被判成直连，导致 Gemini 裂图、Play 下载失败。
-2. **顺序**：`google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
-3. **命名**：`🔁 中转选择｜<节点名去掉方括号前缀>-SS` 这个组名由 `dialer-proxy.js` 算出，ini 里必须存在同名组。两边任一改名而另一边没跟上，`dialer-proxy` 就指向不存在的组，**mihomo 会拒绝加载整份配置**——不是这一条链式失效，是整个订阅挂掉。
+```sh
+grep -c '^ruleset=' config/metafenliu.ini
+```
+
+> 规则文件里可以写 `GEOSITE` / `GEOIP`，官方分类规则也能收进去。而且文件里写错分类只会被跳过并告警，不像内联写错会让整份配置校验失败。
+
+### 四条硬约束
+
+1. **额度**：`ruleset=` 总数不能超过 64（subconverter 出厂默认）。超限的后果是静默降级成 13 组默认配置，日志里只有一句 `Ruleset count in external config has exceeded limit.`。
+2. **顺序**：`google-all.yaml` 必须排在 `google-cn` 直连**之前**。文件里的 `fonts.googleapis.com`、`play.googleapis.com` 同属 `google-cn` 分类，一旦 `google-cn` 先命中就会被判成直连，导致 Gemini 裂图、Play 下载失败。
+3. **顺序**：`google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
+4. **命名**：`🔁 中转选择｜<节点名去掉方括号前缀>-SS` 这个组名由 `dialer-proxy.js` 算出，ini 里必须存在同名组。两边任一改名而另一边没跟上，`dialer-proxy` 就指向不存在的组，**mihomo 会拒绝加载整份配置**——不是这一条链式失效，是整个订阅挂掉。
 
 ### 改动怎么生效
 
