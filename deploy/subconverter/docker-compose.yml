@@ -1,0 +1,47 @@
+# Subconverter —— 解除 max_allowed_rulesets 限制的部署配置
+#
+# 为什么要这份配置：
+#   metafenliu.ini 里的每条 ruleset= 都计入 subconverter 的 max_allowed_rulesets，
+#   出厂默认 64。超了它不报错，只在日志打一句 WARN，然后把整份外部配置换成内置的
+#   ACL4SSR 默认版（13 个组）—— 现象就是「所有自定义策略组凭空消失」。
+#
+# 为什么用启动脚本改参数、而不是挂载一份 pref.toml：
+#   镜像里本来没有 pref.toml，只有 pref.example.toml（没有 pref.toml 时吃内置默认值 64）。
+#   启动时复制成 pref.toml 再改那一行，好处是：
+#     1) 不用额外分发一份 9KB 的配置文件，单个 compose 文件就能搬
+#     2) 每次 start / restart / 重建 / 换镜像都会重新执行，镜像升级也不会丢设置
+#     3) 改不动就 exit 1 —— 宁可容器起不来，也不要静默退回 64 让订阅悄悄变残
+#
+# 注意：pref.toml 必须是完整配置。只写一行 max_allowed_rulesets = 0 的残缺文件
+#      会让 subconverter 起不来（实测），所以这里是「复制官方示例 + 改一行」。
+
+services:
+  subconverter:
+    image: ghcr.io/metacubex/subconverter:latest
+    container_name: Sub2Converter
+    restart: always
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      # 左边是宿主机端口，OpenClash 的订阅地址里要跟它一致
+      - "25500:25500"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        [ -f /base/pref.toml ] || cp /base/pref.example.toml /base/pref.toml
+        sed -i -E 's/^max_allowed_rulesets[[:space:]]*=.*/max_allowed_rulesets = 0/' /base/pref.toml
+        grep -q '^max_allowed_rulesets = 0$' /base/pref.toml || {
+          echo "[fatal] max_allowed_rulesets 没能改成 0，拒绝启动。" >&2
+          echo "        继续启动会退回 64，订阅会被静默换成 13 组默认配置。" >&2
+          exit 1
+        }
+        echo "[ok] max_allowed_rulesets = 0（无上限）"
+        exec subconverter
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:25500/version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

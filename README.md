@@ -51,6 +51,19 @@ grep -c '^ruleset=' config/metafenliu.ini
 3. **顺序**：`google-keyword.yaml` 必须排在所有具体规则**之后**、`GEOSITE,gfw` 与 `FINAL` **之前**。关键词一旦提前，会把 `googleapis-cn.com` 这类国内可达域名也抓到代理组，破坏国内直连。
 4. **命名**：`🔁 中转选择｜<节点名去掉方括号前缀>-SS` 这个组名由 `dialer-proxy.js` 算出，ini 里必须存在同名组。两边任一改名而另一边没跟上，`dialer-proxy` 就指向不存在的组，**mihomo 会拒绝加载整份配置**——不是这一条链式失效，是整个订阅挂掉。
 
+### Docker 部署（解除 64 条上限）
+
+[`deploy/subconverter/`](deploy/subconverter/) 里有可直接用的 `docker-compose.yml`：容器启动时自动把 `max_allowed_rulesets` 改成 0（不限），镜像升级也不会丢。
+
+这是和上一节**互相独立的第二道防线**：
+
+| 防线 | 管什么 |
+| --- | --- |
+| ini 控制 `ruleset=` ≤ 64（当前 54） | 让**原生** subconverter（公共转换服务、没部署本配置的设备）也能跑 |
+| `deploy/subconverter/` 容器配置 | 本机留余量，以后加规则不用卡着 64 算 |
+
+只留第一道，规则一多就静默降级；只留第二道，换台没部署本配置的设备就踩线。两道都有才稳。详见 [部署说明](deploy/subconverter/README.md)。
+
 ### 改动怎么生效
 
 | 改的东西 | 生效方式 |
