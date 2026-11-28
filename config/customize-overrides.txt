@@ -1,0 +1,38 @@
+; ==========================================================
+; 自定义覆盖规则片段（由 metafenliu.ini 用 !!import 引入）
+;
+; 格式：<策略组>,<规则>        ← 注意：这里没有 ruleset= 前缀，也不要有
+; 顺序：本文件整体位于所有 GEOSITE / GEOIP 之前，行内顺序即匹配优先级
+; 新增：按业务类型加到对应分段下；同一业务类型允许指向不同策略组
+; 注释：以 ; # // 开头的行会被转换器忽略
+; ==========================================================
+; --- 基础设施：固定 IP（必须放最前，否则会被后面的域名规则抢走）---
+AWS-美国-自动,[]IP-CIDR,154.200.155.159/32
+AWS-美国-自动,[]IP-CIDR,141.11.76.226/32
+
+; --- AI / 编程助手 ---
+✨ ChatGPT,[]DOMAIN-SUFFIX,jetbrains.com
+KFC-日本-自动,[]DOMAIN-KEYWORD,opencode
+KFC-美国-自动,[]DOMAIN-SUFFIX,langchain.com
+KFC-美国-自动,[]DOMAIN-SUFFIX,mastra.ai
+
+; --- Crypto ---
+👌 Crypto,[]DOMAIN-KEYWORD,tradingview
+👌 Crypto,[]DOMAIN-SUFFIX,bitget.com
+👌 Crypto,[]DOMAIN-KEYWORD,bitget
+👌 Crypto,[]DOMAIN-KEYWORD,coinglass
+👌 Crypto,[]DOMAIN-KEYWORD,aicoin
+
+; --- 自有业务 / 自建站 ---
+🌍 国外,[]DOMAIN-SUFFIX,zorocloud.com
+🌍 国外,[]DOMAIN-KEYWORD,kc-trade
+🌍 国外,[]DOMAIN-SUFFIX,kc-trade.cn
+
+; --- 直连白名单 ---
+DIRECT,[]DOMAIN-KEYWORD,linuxdo
+DIRECT,[]DOMAIN-KEYWORD,anrunanrunanrundns
+DIRECT,[]DOMAIN-SUFFIX,justfotoimagine.com
+DIRECT,[]DOMAIN-SUFFIX,menglar.com
+
+; --- 俄罗斯 ---
+🇷🇺 俄罗斯服务,[]DOMAIN-SUFFIX,ru

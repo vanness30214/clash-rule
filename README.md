@@ -13,9 +13,15 @@
 | `google-keyword.yaml` | Google 关键词兜底（`gemini` / `google` / `antigravity`），接住上面两个文件和 geosite 都没覆盖的域名。 |
 | `dialer-proxy.js` | Sub-Store 脚本（`operator`），把自建住宅 SS 节点复制成「链式｜SS｜xxx自建住宅」链式落地节点，并绑定对应的中转选择组。 |
 
-### 自定义覆盖（按业务类型）
+### 自定义覆盖（`customize-overrides.txt`）
 
-覆盖规则**不再外置成文件**，统一内联在 `metafenliu.ini` 的「0) 自定义覆盖」段，**优先于所有 GEOSITE / GEOIP**，并按业务类型分组，方便按场景查找：
+覆盖规则**外置**在 `config/customize-overrides.txt`，`metafenliu.ini` 里只留一行把它整体引入：
+
+```ini
+ruleset=!!import:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-overrides.txt
+```
+
+文件内部按**业务类型**分组，每行格式为 `<策略组>,<规则>`（**不带** `ruleset=` 前缀）：
 
 | 业务类型 | 规则 | 去向 |
 | --- | --- | --- |
@@ -26,8 +32,9 @@
 | 直连白名单 | `linuxdo` / `anrunanrunanrundns` / `justfotoimagine.com` / `menglar.com` | `DIRECT` |
 | 俄罗斯 | 所有 `.ru` 域名 | `🇷🇺 俄罗斯服务` |
 
-> **为什么内联**：`ruleset=` 引用一个文件只能对应**一个**策略组，而同一业务类型可能指向多个组（AI 就横跨了 3 个组），只有内联才能做到「一组一行、按业务归类」。按目标组拆文件的话，找规则必须先知道它最终走哪个组——这正是之前不好找的原因。
+> **为什么是 `.txt` 片段而不是 `.yaml`**：yaml 规则文件通过 `ruleset=<组>,<url>` 引用时，**整个文件只能绑一个策略组**；而 `!!import:` 导入的是「ruleset 行」本身，所以一个文件里能混多个目标组——这才做得到按业务类型组织。
 
+> **两个行为要知道**：`!!import:` 的缓存跟随转换器的**全局 cache 设置**，不受行内 `86400` 间隔控制；若拉取失败，**整份配置加载失败**（报错而不是静默丢弃）。
 
 
 ### 三条硬约束
