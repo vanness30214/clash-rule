@@ -1,6 +1,0 @@
-payload:
-  # 目标策略组：🇷🇺 俄罗斯服务
-  # 引用：ruleset=🇷🇺 俄罗斯服务,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-ru.yaml,86400
-  # 注意：DOMAIN-SUFFIX,ru 会命中所有 .ru 域名，范围故意放大以兜住 GEOSITE,ru 漏掉的
-
-  - DOMAIN-SUFFIX,ru

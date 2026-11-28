@@ -1,6 +1,0 @@
-payload:
-  # 目标策略组：AWS-香港-自动
-  # 引用：ruleset=AWS-香港-自动,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-aws-hk.yaml,86400
-  # temu 固定走 AWS 香港
-
-  - DOMAIN-KEYWORD,temu.com

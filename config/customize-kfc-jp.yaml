@@ -1,6 +1,0 @@
-payload:
-  # 目标策略组：KFC-日本-自动
-  # 引用：ruleset=KFC-日本-自动,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-kfc-jp.yaml,86400
-  # opencode 全部走 KFC 日本（含 opencode.ai）
-
-  - DOMAIN-KEYWORD,opencode

@@ -1,7 +1,0 @@
-payload:
-  # 目标策略组：KFC-美国-自动
-  # 引用：ruleset=KFC-美国-自动,clash-classic:https://raw.githubusercontent.com/vanness30214/clash-rule/main/config/customize-kfc-us.yaml,86400
-  # 指定站点固定走 KFC 美国
-
-  - DOMAIN-SUFFIX,langchain.com
-  - DOMAIN-SUFFIX,mastra.ai
