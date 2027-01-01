@@ -51,7 +51,7 @@ payload:
   - DOMAIN,antigravity-unleash.goog
   - DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app
   - DOMAIN,antigravity-ide-auto-updater-974169037036.us-central1.run.app
-  - DOMAIN,stun.l.google
+ 
   # ---------- 3. Google 账号 / OAuth（漏了会登录空白）----------
   - DOMAIN,accounts.google.com
   - DOMAIN,myaccount.google.com
