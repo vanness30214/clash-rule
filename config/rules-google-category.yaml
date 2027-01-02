@@ -11,11 +11,18 @@ payload:
   #      位置就在引用本文件那一行的上方。
   #   3. 必须排在 GEOSITE,gfw 之前。
   #
+  # 为什么同时保留 GEOIP,google 与 IP-ASN,15169：
+  #   在 geodata-mode: false 且 Country.mmdb 仅含中国 IP 时，GEOIP,google 无法命中
+  #   Google 纯 IP（如 Antigravity/WebRTC TURN 74.125.247.130:3478、172.217.113.4 等），
+  #   会漏到 MATCH 兜底组。IP-ASN,15169 基于 Google LLC 自治系统号（AS15169）自动匹配，
+  #   随 GeoLite2-ASN.mmdb 更新而保持有效，无需手动维护单个 IP 段。
+  #
   # 为什么收进文件：
   #   subconverter 的 max_allowed_rulesets 出厂默认 64，每条 ruleset= 算 1 条。
-  #   这 3 条原来占 3 条额度，收进文件后只占 1 条。
+  #   这 4 条原来占 4 条额度，收进文件后只占 1 条。
   # 注意：本文件里写错的分类只会被跳过并告警，不会让整份配置失效。
   # ==========================================================
   - GEOSITE,google-gemini
   - GEOSITE,google
   - GEOIP,google,no-resolve
+  - IP-ASN,15169,no-resolve
